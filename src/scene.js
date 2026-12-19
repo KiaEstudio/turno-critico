@@ -1,4 +1,4 @@
-import { INCIDENTS, STATIONS } from './simulation.js';
+import { STATIONS, getStageSnapshot } from './simulation.js';
 
 const LOCATIONS = [
   { x: -4.3, y: -2.4, w: 2.4, d: 1.8, h: 1.18, id: '01' },
@@ -193,7 +193,8 @@ export class SceneRenderer {
 
   drawBuilding(index,time) {
     const loc=LOCATIONS[index],palette=COLORS[index],station=STATIONS[index],game=this.game;
-    const active=INCIDENTS.some(i=>i.station===index&&game&&game.tick>=i.at&&game.tick<i.at+i.duration);
+    const snapshot=game?getStageSnapshot(game,index):null;
+    const active=!!snapshot && (snapshot.queue>Math.max(45,snapshot.cap*2) || snapshot.scanner || snapshot.sorter);
     const selected=this.selected===index;
     const c=this.ctx;
     if(active||selected) {
@@ -226,6 +227,17 @@ export class SceneRenderer {
     }
     if(index===2) {
       for(let j=0;j<3;j++) this.box(loc.x-.65+j*.52,loc.y+loc.d/2+.4,.02,.34,.34,.18,{top:'#e2cfff',left:'#b7a0dd',front:'#d2bef1'});
+    }
+    // Each HC currently available at the station appears as a small worker on the apron.
+    if(game && index<4) {
+      const workers=game.workers.filter(w=>w.station===index&&w.availableAt<=game.tick);
+      workers.forEach((worker,j)=>{
+        const x=loc.x-.53+(j%4)*.35,y=loc.y+loc.d/2+.87+Math.floor(j/4)*.28;
+        const feet=this.point(x,y,.03),head=this.point(x,y,.34);
+        this.line(feet,head,worker.hired?'#286baf':'#308f86',3.5);
+        c.beginPath();c.arc(head.x,head.y,3.2,0,Math.PI*2);
+        c.fillStyle=worker.hired?'#5b83e6':'#4dcbb1';c.fill();
+      });
     }
     const roof=this.point(loc.x,loc.y,loc.h+.17);
     c.save(); c.shadowColor=active?'#f09257':'#829abd';c.shadowBlur=active?24:11;

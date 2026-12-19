@@ -1,12 +1,48 @@
 # Turno Crítico
 
-**Uma operação. Suas decisões.** Jogo de estratégia logística no navegador, com um centro de distribuição isométrico em 3D e decisões orientadas por dados.
+Jogo de gestão logística em um centro isométrico interativo. **Dez HCs, R$ 200 de caixa e 90 minutos simulados**. A decisão depende da leitura dos dados: chegadas, vazão, limite da equipe, limite da máquina, perdas, rastreio de volumes e resultado financeiro.
 
-**[Jogar agora](https://kiaestudio.github.io/turno-critico/)** · [Abrir o código](https://github.com/KiaEstudio/turno-critico)
+**[Jogar](https://kiaestudio.github.io/turno-critico/)** · [Código-fonte](https://github.com/KiaEstudio/turno-critico)
 
-O jogador acompanha um turno acelerado de três horas simuladas em aproximadamente três minutos reais. Quatro ocorrências afetam o recebimento, o sorter, a conferência e o transporte. Cada intervenção altera capacidade, probabilidade de perda e uso da verba. O resultado compara a partida a uma simulação sem intervenção com os mesmos volumes e riscos por pacote.
+Projeto de portfólio de **Hewerton Angelo**. Todos os dados, valores, nomes e cenários são sintéticos.
 
-## Jogar localmente
+## Como jogar
+
+1. Assuma o turno e avance em janelas de até 5 minutos simulados. O jogo para quando surge um novo sinal; não há cronômetro real.
+2. Compare entradas, processados, capacidade dos HCs e limite da máquina em cada etapa. Escolha janelas de 5, 10 ou 20 minutos. Use qualidade, caixa e rastreio para testar hipóteses.
+3. Selecione um HC e seu destino para realocá-lo. É possível contratar até 12 HCs no total, fazer manutenção, instalar upgrade ou abrir uma auditoria dirigida. Cada opção tem preço, atraso e efeito operacional.
+4. Registre hipóteses, acompanhe o efeito da decisão e feche o turno. O relatório compara a operação com a mesma demanda e os mesmos riscos sem intervenções.
+
+## Modelo econômico
+
+Os números estão em **centavos internamente**, para que o caixa reconcilie sem erros de arredondamento.
+
+| Item | Regra |
+| --- | --- |
+| Caixa inicial | R$ 200,00, capital de giro; **não é lucro** |
+| Obrigação fixa | R$ 80,00 ao final do turno |
+| Dez HCs iniciais | R$ 0,12 por HC por minuto |
+| Novo HC | R$ 22,00 de contratação + R$ 0,17 por minuto, integração de 5 minutos, limite de 12 HCs |
+| Realocação | Sem desembolso imediato, mas 2 minutos de deslocamento com salário correndo |
+| Manutenção | R$ 16,00, conclusão em 2 minutos, capacidade reduzida durante o serviço |
+| Upgrade | R$ 48,00, conclusão em 5 minutos, +12 volumes/minuto no teto da máquina |
+| Auditoria | R$ 13,00, ativa em 1 minuto por 22 minutos, reduz risco de perda e tira 2 volumes/minuto de capacidade |
+| Receita | No prazo: R$ 0,24 por volume padrão ou R$ 0,31 por alto valor; atrasado: R$ 0,09 |
+| Bônus de contrato | R$ 0,80 em cada minuto com pelo menos 26 volumes concluídos |
+| Perda | Custo de R$ 0,85 por volume padrão ou R$ 3,50 por alto valor |
+| Pendências | R$ 0,12 por volume ainda em fila ao encerrar |
+
+**Resultado** = receita + bônus − salários − intervenções − perdas − obrigação fixa − pendências. **Caixa final** = R$ 200 + resultado. O serviço mede volumes concluídos em até 12 minutos; perdas por mil usam todas as chegadas como denominador. Uma avaliação A exige lucro, serviço e integridade, além de pontuação suficiente.
+
+## Simulação e dados
+
+- Cinco estágios em sequência: recebimento, triagem, qualidade, expedição e rota. Um volume avança no máximo uma etapa por minuto. As filas seguem ordem de chegada.
+- A capacidade efetiva resulta do menor limite entre HCs e máquina, com efeitos temporários de instalação, falha ou auditoria.
+- Os HCs têm especialidade: rendem 14 volumes/minuto na área de origem e 12 fora dela. Rota opera de modo autônomo.
+- Chegadas e risco por volume usam uma semente determinística. A referência sem ações tem exatamente as mesmas condições de entrada. Sinais surgem após os primeiros dados de cada perturbação, para permitir investigação.
+- A mesa mostra séries temporais, fluxo por etapa, amostras de perdas, demonstrativo financeiro e histórico de cada volume. As causas só são reveladas no fechamento.
+
+## Rodar e testar
 
 Requer Node.js 18 ou superior.
 
@@ -14,42 +50,24 @@ Requer Node.js 18 ou superior.
 npm run dev
 ```
 
-Abra `http://127.0.0.1:8765/`. Para conferir a lógica:
+Abra `http://127.0.0.1:8765/`. Para validar a lógica:
 
 ```bash
 npm test
 ```
 
-O jogo é estático e não depende de API, login, banco de dados, bibliotecas externas ou etapa de build. O `index.html` usa caminhos relativos e pode ser servido diretamente pelo GitHub Pages.
-
-## Como funciona
-
-1. Inspecione os cinco prédios no mapa. Arraste para mudar a câmera, use a roda do mouse ou os botões de zoom, e clique em uma etapa para ver fila, capacidade e perdas.
-2. Quando surgir um sinal, leia o contexto e escolha uma das três ações. A intervenção atua enquanto a ocorrência estiver ativa. É possível esperar; a janela de decisão se encerra.
-3. Observe serviço, perdas por mil, fila e verba. Ao fim do turno, compare seu resultado a uma referência simulada.
-
-### Modelo da simulação
-
-- Um segundo real representa um minuto simulado; cada pacote passa por uma etapa por minuto, no máximo.
-- Filas seguem a ordem de chegada; cada etapa tem capacidade e risco de perda próprios.
-- Chegadas e risco por pacote são determinísticos para uma mesma semente. Assim, a comparação com a referência mantém as mesmas condições de entrada.
-- O percentual no prazo considera pacotes entregues em até oito minutos simulados. Perdas por mil usam como denominador todos os pacotes recebidos no turno.
-- A pontuação considera prazo (45%), integridade (30%), fila final (20%) e verba (5%). É uma mecânica de jogo, sem pretensão de representar um KPI corporativo real.
-- Os dados, nomes, regras e números são **inteiramente fictícios**.
+Os testes conferem reprodutibilidade, conservação de volumes, efeito econômico de uma estratégia, limites de caixa e equipe, tempos de ativação, janelas de sinais e reconciliação do resultado. O jogo não requer conta, API, banco de dados nem etapa de build. Usa caminhos relativos para funcionar na raiz de um GitHub Pages.
 
 ## Estrutura
 
-| Caminho | Função |
+| Arquivo | Responsabilidade |
 | --- | --- |
-| `index.html` | Estrutura acessível da interface e das telas de missão e resultado |
-| `src/styles.css` | Identidade visual clara, layouts responsivos e estados da interface |
-| `src/scene.js` | Cena 3D isométrica com geometria própria, câmera giratória e animação em Canvas |
-| `src/simulation.js` | Estado do jogo, incidentes, fluxos, decisões, KPIs e referência determinística |
-| `src/app.js` | Relógio, interações, controles e apresentação dos dados |
-| `tests/simulation.test.js` | Conservação dos pacotes, reprodutibilidade e efeito das decisões |
+| `index.html` | Interface, fluxos de início, investigação e resultado |
+| `src/styles.css` | Sistema visual claro, estados e responsividade |
+| `src/scene.js` | Mapa isométrico em Canvas, câmera e HCs visíveis |
+| `src/simulation.js` | Fluxo, economia, eventos, decisões, métricas e referência |
+| `src/app.js` | Interações, visualizações e relatório |
+| `tests/simulation.test.js` | Validações da lógica e dos balanços |
+| `dev-server.mjs` | Servidor estático de desenvolvimento |
 
-## Publicação
-
-O projeto foi pensado para ser publicado a partir da raiz da branch `main` no GitHub Pages. Não é necessário configurar variáveis de ambiente. O arquivo `.nojekyll` evita processamento do Jekyll.
-
-Criado por **Hewerton Angelo** como experiência de portfólio sobre dados e operações logísticas.
+Publicação: GitHub Pages a partir da raiz da branch `main`, com `.nojekyll`.
