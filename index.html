@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f7f2" />
+    <meta name="description" content="Turno Crítico: um jogo de decisões logísticas em uma operação 3D. Investigue sinais, intervenha e veja o efeito nos indicadores." />
+    <title>Turno Crítico — uma operação. Suas decisões.</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Turno Crítico, voltar ao início">
+          <span class="brand-mark"><span></span><span></span><span></span></span>
+          <span>turno<span class="brand-dot">.</span>crítico<small>O JOGO DOS DADOS</small></span>
+        </a>
+        <div class="top-actions">
+          <span class="edition">EXPERIÊNCIA INTERATIVA <span>·</span> 01 / 01</span>
+          <button id="help-button" class="icon-button help-button" type="button" aria-label="Como jogar">?</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="intro-row" aria-label="Apresentação da missão">
+          <div class="intro-copy">
+            <div class="overline"><span class="tiny-spark">✳</span> CENTRAL DE INTELIGÊNCIA OPERACIONAL <span class="line"></span> MISSÃO 01</div>
+            <h1>Uma operação.<br /><em>Suas decisões.</em></h1>
+            <p>Leia os sinais, encontre a causa e mantenha a rede em movimento. Cada escolha deixa uma marca nos dados.</p>
+          </div>
+          <div class="mission-stamp" aria-label="Cenário fictício: Centro Aurora">
+            <span class="stamp-top">CENÁRIO FICTÍCIO</span>
+            <strong>CENTRO<br />AURORA</strong>
+            <span class="stamp-bottom"><i></i> TURNO EM TEMPO REAL</span>
+          </div>
+        </section>
+
+        <section class="kpi-grid" aria-label="Indicadores da operação">
+          <article class="kpi-card kpi-blue"><div class="kpi-head"><span>01 / SERVIÇO</span><span class="kpi-icon">↗</span></div><strong id="kpi-service">—</strong><div class="kpi-foot"><span>Entregas no prazo</span><span>ALVO ≥ 92%</span></div><div class="kpi-track"><span id="bar-service"></span></div></article>
+          <article class="kpi-card kpi-orange"><div class="kpi-head"><span>02 / INTEGRIDADE</span><span class="kpi-icon">◇</span></div><strong id="kpi-loss">—</strong><div class="kpi-foot"><span>Perdas por mil volumes</span><span>ALVO ≤ 15</span></div><div class="kpi-track"><span id="bar-loss"></span></div></article>
+          <article class="kpi-card kpi-mint"><div class="kpi-head"><span>03 / FLUXO</span><span class="kpi-icon">≋</span></div><strong id="kpi-backlog">0</strong><div class="kpi-foot"><span>Volumes em processamento</span><span>AO VIVO</span></div><div class="kpi-track"><span id="bar-backlog"></span></div></article>
+          <article class="kpi-card kpi-violet"><div class="kpi-head"><span>04 / RECURSOS</span><span class="kpi-icon">✳</span></div><strong id="kpi-budget">110 <sup>pts</sup></strong><div class="kpi-foot"><span>Verba para intervenções</span><span>LIMITADA</span></div><div class="kpi-track"><span id="bar-budget"></span></div></article>
+        </section>
+
+        <section class="play-area" aria-label="Área do jogo">
+          <div class="scene-panel">
+            <div class="scene-topline">
+              <span><span class="live-dot"></span> MAPA VIVO <span class="separator">/</span> CENTRO AURORA</span>
+              <span class="scene-topright">05 ETAPAS CONECTADAS <span class="scene-star">✦</span></span>
+            </div>
+            <div id="scene-wrap" class="scene-wrap">
+              <canvas id="scene" aria-label="Mapa tridimensional interativo do centro logístico; use as setas para selecionar uma etapa" tabindex="0"></canvas>
+              <div class="scene-vignette"></div>
+              <div class="scene-hint" id="scene-hint">ARRASTE PARA GIRAR <span>·</span> TOQUE UMA ETAPA PARA INSPECIONAR</div>
+              <div class="map-controls">
+                <button id="zoom-in" class="map-button" type="button" aria-label="Aproximar mapa">+</button>
+                <button id="zoom-out" class="map-button" type="button" aria-label="Afastar mapa">−</button>
+                <button id="reset-camera" class="map-button compass" type="button" aria-label="Centralizar mapa">⌖</button>
+              </div>
+              <div class="map-id"><span class="map-id-spark">✳</span> DIGITAL TWIN / SIMULAÇÃO</div>
+              <button id="alert-jump" class="alert-jump" type="button" hidden>SINAL NA OPERAÇÃO <span>VER DECISÃO ↗</span></button>
+              <div class="stage-tooltip" id="stage-tooltip" hidden></div>
+            </div>
+            <div class="scene-footer"><span><span class="legend-pip calm"></span> FLUXO ESTÁVEL</span><span><span class="legend-pip attention"></span> ÁREA SOB PRESSÃO</span><span class="scene-footer-tip">CLIQUE NAS ESTRUTURAS PARA LER OS DADOS ↗</span></div>
+          </div>
+
+          <aside class="ops-panel" aria-label="Central de decisões">
+            <div class="ops-header"><span>PAINEL DE DECISÃO</span><span class="ops-header-icon">✳</span></div>
+            <div class="ops-body">
+              <div class="ops-badge" id="ops-badge"><span class="pulse-dot"></span> AGUARDANDO SINAIS</div>
+              <div id="decision-content"></div>
+              <div class="ops-divider"></div>
+              <div class="selected-header"><span>LEITURA DE ETAPA</span><span>↗</span></div>
+              <div id="stage-insight" class="stage-insight"></div>
+            </div>
+            <div class="ops-footer"><span>01 — OBSERVE</span><span>02 — DECIDA</span><span>03 — APRENDA</span></div>
+          </aside>
+        </section>
+
+        <section class="bottom-panel" aria-label="Linha do tempo e eventos">
+          <div class="shift-timeline">
+            <div class="section-label">LINHA DO TURNO <span>/ 03:00 H SIMULADAS</span></div>
+            <div class="time-display"><strong id="shift-clock">00:00</strong><span id="clock-label">PRONTO PARA COMEÇAR</span></div>
+            <div class="timeline-rail"><div id="timeline-fill"></div><span class="milestone" style="left:7%"></span><span class="milestone" style="left:28%"></span><span class="milestone" style="left:56%"></span><span class="milestone" style="left:79%"></span></div>
+            <div class="timeline-labels"><span>INÍCIO DO TURNO</span><span>PICO OPERACIONAL</span><span>ENCERRAMENTO</span></div>
+            <div class="timeline-actions"><button id="pause-button" type="button" class="secondary-button" disabled>Ⅱ &nbsp; PAUSAR</button><button id="restart-button" type="button" class="text-button">REINICIAR MISSÃO ↗</button></div>
+          </div>
+          <div class="feed-panel"><div class="section-label">REGISTRO DA OPERAÇÃO <span>LIVE FEED</span></div><ol id="event-feed" class="event-feed" aria-live="polite"></ol></div>
+        </section>
+        <footer class="site-footer"><span>TURNO CRÍTICO <span class="footer-asterisk">✳</span> UM JOGO DE DECISÕES</span><span>Projeto de Hewerton Angelo · Dados e cenários fictícios</span></footer>
+      </main>
+    </div>
+
+    <div id="start-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
+      <div class="overlay-card start-card">
+        <div class="overlay-top"><span>✳ &nbsp; SUA PRIMEIRA MISSÃO</span><span>01 / 01</span></div>
+        <div class="start-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><span class="art-main">✳</span><span class="art-small one">◇</span><span class="art-small two">✦</span></div>
+        <div class="overlay-copy"><div class="overline">BEM-VINDO À CENTRAL AURORA</div><h2 id="start-title">Os dados mostram.<br /><em>Você decide.</em></h2><p>Você terá três horas simuladas em cerca de três minutos. Quatro ocorrências vão exigir decisões. Inspecione o mapa, leia o sinal e escolha como agir.</p></div>
+        <div class="mission-rules"><div><strong>04</strong><span>OCORRÊNCIAS</span></div><div><strong>110</strong><span>PONTOS DE VERBA</span></div><div><strong>03′</strong><span>TEMPO DE JOGO</span></div></div>
+        <button id="start-button" class="primary-button" type="button">INICIAR TURNO <span>↗</span></button>
+        <p class="overlay-fine">Experiência demonstrativa com dados sintéticos. Você pode pausar ou reiniciar a qualquer momento.</p>
+      </div>
+    </div>
+
+    <div id="result-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+      <div class="overlay-card result-card"><div class="overlay-top"><span>✳ &nbsp; RELATÓRIO DE TURNO</span><span>MISSÃO CONCLUÍDA</span></div><div class="result-header"><div><div class="overline">O IMPACTO DAS SUAS DECISÕES</div><h2 id="result-title">Todo dado conta<br /><em>uma história.</em></h2><p id="result-summary"></p></div><div class="grade-medal"><span>AVALIAÇÃO</span><strong id="result-grade">A</strong><small id="result-score">00 PONTOS</small></div></div><div class="compare-title"><span>SEU TURNO</span><span>SEM INTERVENÇÃO*</span></div><div id="result-rows" class="result-rows"></div><p class="result-note">*Comparação simulada com os mesmos volumes e riscos, sem decisões do jogador. Indicadores usam dados fictícios.</p><div class="result-actions"><button id="play-again" class="primary-button" type="button">JOGAR NOVAMENTE <span>↗</span></button><button id="close-result" class="secondary-button" type="button">VER MAPA</button></div></div>
+    </div>
+    <div id="help-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+      <div class="overlay-card help-card"><div class="overlay-top"><span>✳ &nbsp; GUIA DE JOGO</span><button class="close-button" id="close-help" type="button" aria-label="Fechar ajuda">×</button></div><h2 id="help-title">Como jogar<span class="brand-dot">.</span></h2><div class="help-steps"><div><b>01</b><strong>Observe o mapa</strong><p>As etapas ficam em destaque quando surge uma ocorrência. Clique em um prédio para ver sua fila, sua capacidade e as perdas.</p></div><div><b>02</b><strong>Escolha a intervenção</strong><p>Leia o sinal e compare três alternativas. Algumas gastam verba; todas têm efeitos diferentes sobre o fluxo.</p></div><div><b>03</b><strong>Leia o resultado</strong><p>O turno dura três minutos reais. No final você verá os indicadores e a comparação com uma simulação sem intervenção.</p></div></div><button id="help-ok" class="primary-button" type="button">ENTENDI <span>↗</span></button></div>
+    </div>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

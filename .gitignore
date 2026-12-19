@@ -1,0 +1,7 @@
+node_modules/
+*.log
+initial.png
+gameplay.png
+mobile.png
+test-results/
+.DS_Store

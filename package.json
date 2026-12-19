@@ -1,0 +1,11 @@
+{
+  "name": "turno-critico",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Jogo de decisões logísticas com mapa 3D isométrico e dados sintéticos.",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "test": "node --test tests/*.test.js"
+  }
+}
