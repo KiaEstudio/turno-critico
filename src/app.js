@@ -106,8 +106,8 @@ function showResult() {
 function doTick() {
   if (!started || paused || game.tick >= SHIFT_LENGTH) return;
   advanceGame(game);
-  const incident = getIncident(game);
-  if (incident) { selected = incident.station; renderer.setSelected(selected); }
+  const newIncident = INCIDENTS.find(i => i.at === game.tick);
+  if (newIncident) { selected = newIncident.station; renderer.setSelected(selected); }
   renderHUD();
   if (game.tick === SHIFT_LENGTH) showResult();
 }
