@@ -2,6 +2,8 @@
 
 **Uma operação. Suas decisões.** Jogo de estratégia logística no navegador, com um centro de distribuição isométrico em 3D e decisões orientadas por dados.
 
+**[Jogar agora](https://kiaestudio.github.io/turno-critico/)** · [Abrir o código](https://github.com/KiaEstudio/turno-critico)
+
 O jogador acompanha um turno acelerado de três horas simuladas em aproximadamente três minutos reais. Quatro ocorrências afetam o recebimento, o sorter, a conferência e o transporte. Cada intervenção altera capacidade, probabilidade de perda e uso da verba. O resultado compara a partida a uma simulação sem intervenção com os mesmos volumes e riscos por pacote.
 
 ## Jogar localmente
