@@ -98,7 +98,13 @@ export class SceneRenderer {
   hitTest(x, y) {
     for (let i = this.labels.length - 1; i >= 0; i--) {
       const item = this.labels[i];
-      if (x > item.x - 64 && x < item.x + 64 && y > item.y - 51 && y < item.y + 24) return item.index;
+      if (x > item.left && x < item.right && y > item.top && y < item.bottom) return item.index;
+    }
+    // The entire building remains a usable target when labels are compact on phones.
+    for (let i = LOCATIONS.length - 1; i >= 0; i--) {
+      const loc = LOCATIONS[i], center = this.point(loc.x, loc.y, loc.h * .5);
+      const reach = this.width < 540 ? 28 : 51;
+      if (Math.abs(x - center.x) < reach && Math.abs(y - center.y) < reach * .7) return i;
     }
     return -1;
   }
@@ -224,16 +230,20 @@ export class SceneRenderer {
     const roof=this.point(loc.x,loc.y,loc.h+.17);
     c.save(); c.shadowColor=active?'#f09257':'#829abd';c.shadowBlur=active?24:11;
     c.beginPath();c.arc(roof.x,roof.y,active?9:6,0,Math.PI*2);c.fillStyle=active?'#f69d60':palette.accent;c.fill();c.restore();
-    this.labels.push({index,x:roof.x,y:roof.y-24});
-    const labelY=roof.y-50, labelW=124;
+    const compact=this.width<540;
+    const labelW=compact?54:124;
+    const labelY=roof.y-(compact&&(index===1||index===3)?72:50);
+    this.labels.push({index,left:roof.x-labelW/2,right:roof.x+labelW/2,top:labelY,bottom:labelY+30});
     c.save(); c.shadowColor='#5c718b33';c.shadowBlur=12;c.shadowOffsetY=4;
     c.fillStyle=active?'#fff4e9':selected?'#eaf0ff':'#ffffffed';
     c.strokeStyle=active?'#efb37f':selected?'#8cacfb':'#cfdee6';c.lineWidth=1;
     c.beginPath();c.roundRect(roof.x-labelW/2,labelY,labelW,30,7);c.fill();c.stroke();c.restore();
-    c.fillStyle=active?'#e88a4d':palette.accent;c.beginPath();c.arc(roof.x-labelW/2+12,labelY+15,4,0,Math.PI*2);c.fill();
-    c.font='700 10px system-ui, sans-serif';c.fillStyle='#273c5d';c.textAlign='left';c.fillText(station.short.toUpperCase(),roof.x-labelW/2+22,labelY+18);
+    c.fillStyle=active?'#e88a4d':palette.accent;c.beginPath();c.arc(roof.x-labelW/2+(compact?8:12),labelY+15,compact?3:4,0,Math.PI*2);c.fill();
+    c.font=`700 ${compact?7.5:10}px system-ui, sans-serif`;c.fillStyle='#273c5d';c.textAlign='left';
+    const mobileNames=['ENTR.','SORT.','QUAL.','SAÍDA','ROTA'];
+    c.fillText(compact?mobileNames[index]:station.short.toUpperCase(),roof.x-labelW/2+(compact?13:22),labelY+18);
     const count=game?.queues[index].length||0;
-    c.font='700 9px ui-monospace, monospace';c.fillStyle=active?'#b96e43':'#8a9ab0';c.textAlign='right';c.fillText(String(count).padStart(2,'0'),roof.x+labelW/2-9,labelY+18);
+    if(!compact) { c.font='700 9px ui-monospace, monospace';c.fillStyle=active?'#b96e43':'#8a9ab0';c.textAlign='right';c.fillText(String(count).padStart(2,'0'),roof.x+labelW/2-9,labelY+18); }
   }
 
   frame(time) {
